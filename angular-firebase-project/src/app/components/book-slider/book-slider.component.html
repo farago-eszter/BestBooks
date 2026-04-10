@@ -1,0 +1,23 @@
+<div class="book-slider position-relative">
+  <button class="scroll-btn scroll-left" (click)="scrollBooks(-1)">
+    &#10094;
+  </button>
+
+  <div class="book-list" id="bookList">
+    <div
+      class="card book-card"
+      (click)="navigateBookDetails(book.id)"
+      *ngFor="let book of books"
+    >
+      <img [src]="book.imageLink" class="card-img-top" [alt]="book.title" />
+      <div class="card-body text-center">
+        <h6 class="card-title">{{ book.title }}</h6>
+        <p class="card-text text-muted">{{ book.authors }}</p>
+      </div>
+    </div>
+  </div>
+
+  <button class="scroll-btn scroll-right" (click)="scrollBooks(1)">
+    &#10095;
+  </button>
+</div>

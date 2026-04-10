@@ -1,0 +1,578 @@
+openapi: 3.0.4
+info:
+  title: BestBooks backend api
+  version: 1.0.0
+security:
+  - BearerAuth: []
+paths:
+  /book:
+    get:
+      tags:
+        - book
+      operationId: getBooks
+      x-eov-operation-handler: book.controller
+      security: []
+      parameters:
+        - name: title
+          in: query
+          schema:
+            type: string
+        - name: author
+          in: query
+          schema:
+            type: string
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [publishedDate, price]
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: genres
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /book/{bookId}:
+    get:
+      tags:
+        - book
+      operationId: getBookById
+      x-eov-operation-handler: book.controller
+      security: []
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /user:
+    get:
+      tags:
+        - user
+      operationId: getUser
+      x-eov-operation-handler: user.controller
+      responses:
+        "200":
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /user/{userId}/avatar:
+    put:
+      tags:
+        - user
+      operationId: updateAvatar
+      x-eov-operation-handler: user.controller
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                avatar:
+                  type: string
+      responses:
+        "200":
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /register:
+    post:
+      tags:
+        - user
+      operationId: register
+      x-eov-operation-handler: user.controller
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                userName:
+                  type: string
+                favouriteGenres:
+                  type: array
+                  items:
+                    type: string
+                password:
+                  type: string
+      responses:
+        "201":
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - token
+                properties:
+                  token:
+                    type: string
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /login:
+    post:
+      tags:
+        - user
+      operationId: login
+      x-eov-operation-handler: user.controller
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - token
+                properties:
+                  token:
+                    type: string
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /rating:
+    get:
+      tags:
+        - rating
+      operationId: getRatings
+      x-eov-operation-handler: rating.controller
+      security: []
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: string
+        - name: bookId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/RatingWithBook"
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/RatingWithUser"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      tags:
+        - rating
+      operationId: createRating
+      x-eov-operation-handler: rating.controller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RatingToCreate"
+      responses:
+        "201":
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RatingWithUser"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /rating/{ratingId}:
+    put:
+      tags:
+        - rating
+      operationId: updateRating
+      x-eov-operation-handler: rating.controller
+      parameters:
+        - name: ratingId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RatingToUpdate"
+      responses:
+        "200":
+          description: successful operation
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /user/{userId}/bookShelves:
+    get:
+      tags:
+        - user
+      operationId: getShelf
+      x-eov-operation-handler: user.controller
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: shelfName
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookShelfResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    put:
+      tags:
+        - user
+      operationId: updateShelves
+      x-eov-operation-handler: user.controller
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookShelves"
+      responses:
+        "200":
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookShelves"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Book:
+      type: object
+      required:
+        - id
+        - title
+        - authors
+        - publisher
+        - publishedDate
+        - description
+        - ISBN
+        - pageCount
+        - language
+        - categories
+        - price
+        - currency
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        authors:
+          type: array
+          items:
+            type: string
+        publisher:
+          type: string
+        publishedDate:
+          type: string
+        description:
+          type: string
+        ISBN:
+          type: string
+        pageCount:
+          type: number
+        imageLink:
+          type: string
+        language:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+        price:
+          type: number
+        currency:
+          type: string
+    User:
+      type: object
+      required:
+        - id
+        - uid
+        - email
+        - userName
+        - favouriteGenres
+        - avatar
+        - currentlyReading
+        - readBooks
+        - wishlist
+      properties:
+        id:
+          type: string
+        uid:
+          type: string
+        email:
+          type: string
+        userName:
+          type: string
+        favouriteGenres:
+          type: array
+          items:
+            type: string
+        avatar:
+          type: string
+        wishlist:
+          $ref: "#/components/schemas/BookShelf"
+        readBooks:
+          $ref: "#/components/schemas/BookShelf"
+        currentlyReading:
+          $ref: "#/components/schemas/CurrentlyReadingShelf"
+
+    Rating:
+      type: object
+      required:
+        - id
+        - stars
+        - remarkInText
+      properties:
+        id:
+          type: string
+        stars:
+          type: number
+        remarkInText:
+          type: string
+
+    RatingToCreate:
+      type: object
+      required:
+        - stars
+        - remarkInText
+        - book
+        - user
+      properties:
+        stars:
+          type: number
+        remarkInText:
+          type: string
+        book:
+          type: string
+          description: The mongo id of the book this rating relates to.
+        user:
+          type: string
+          description: The mongo id of the user this rating relates to.
+
+    RatingWithBook:
+      allOf:
+        - $ref: "#/components/schemas/Rating"
+        - type: object
+          required:
+            - authors
+            - title
+            - imageLink
+            - bookId
+          properties:
+            authors:
+              type: array
+              items:
+                type: string
+            title:
+              type: string
+            imageLink:
+              type: string
+            bookId:
+              type: string
+
+    RatingWithUser:
+      allOf:
+        - $ref: "#/components/schemas/Rating"
+        - type: object
+          required:
+            - userName
+            - avatar
+            - userId
+          properties:
+            userName:
+              type: string
+            avatar:
+              type: string
+            userId:
+              type: string
+
+    RatingToUpdate:
+      type: object
+      required:
+        - stars
+        - remarkInText
+      properties:
+        stars:
+          type: number
+        remarkInText:
+          type: string
+
+    BookShelfResponse:
+      anyOf:
+        - $ref: "#/components/schemas/BookShelf"
+        - $ref: "#/components/schemas/CurrentlyReadingShelf"
+
+    BookShelf:
+      type: array
+      items:
+        type: string
+
+    CurrentlyReadingShelf:
+      type: array
+      items:
+        type: object
+        required:
+          - bookId
+          - currentPage
+        properties:
+          bookId:
+            type: string
+          currentPage:
+            type: number
+
+    BookShelves:
+      type: object
+      properties:
+        wishlist:
+          $ref: "#/components/schemas/BookShelf"
+        readBooks:
+          $ref: "#/components/schemas/BookShelf"
+        currentlyReading:
+          $ref: "#/components/schemas/CurrentlyReadingShelf"
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message

@@ -1,0 +1,128 @@
+#bookCarousel {
+  background-color: #edf3c9;
+}
+
+.desktop-genre {
+  display: block;
+}
+.mobile-genre {
+  display: none;
+}
+
+.textAndBackButton {
+  margin-top: 3%;
+  margin-left: 5%;
+  margin-right: 5%;
+}
+
+.main-container {
+  background-color: #edf3c9;
+  overflow: hidden;
+  @media (max-width: 768px) {
+    flex-direction: column;
+    padding: 0 1rem;
+  }
+}
+
+.first-carousel,
+.last-carousel,
+.middle-carousel {
+  color: #2d462a;
+  padding: 4rem;
+  margin: 2rem 5rem;
+  @media (max-width: 768px) {
+    padding: 1.5rem 1rem;
+    // margin: 0.5rem 0;
+  }
+}
+.middle-carousel {
+  background-color: #f9fbe7;
+
+  border-radius: 16px;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn {
+  background-color: #4f772d;
+  color: white;
+  border-radius: 20px;
+  &:hover {
+    background: #2d462a;
+  }
+}
+
+.btn-go-store a {
+  text-decoration: none;
+  color: whitesmoke;
+}
+
+.exact-match-container {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 5rem;
+
+  // Ha csak 1 találat van, legyen grid-szerű, kisebb
+  &.single-result {
+    padding: 2rem 5rem;
+
+    app-book-card {
+      max-width: 250px; // kártya szélessége
+      width: 100%;
+    }
+  }
+
+  // Ha több találat is van (kiemelt könyv)
+  &:not(.single-result) {
+    app-book-card {
+      max-width: 400px; // kiemelt, nagyobb kártya
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    padding: 1rem;
+
+    &.single-result app-book-card,
+    &:not(.single-result) app-book-card {
+      max-width: 200px;
+    }
+  }
+}
+
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 2rem;
+  padding: 2rem 5rem;
+
+  @media (max-width: 768px) {
+    padding: 1rem;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+app-book-card {
+  width: 100%;
+}
+
+/* mobilnézethez */
+@media (max-width: 768px) {
+  .main-container {
+    flex-direction: column;
+  }
+
+  .main-content {
+    padding-right: 0;
+  }
+
+  .desktop-genre {
+    display: none; // sidebar eltűnik
+  }
+  .mobile-genre {
+    display: block;
+    width: 100%;
+    margin: 1rem 0; // hero alá
+  }
+}

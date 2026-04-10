@@ -1,0 +1,71 @@
+<div class="main-container">
+  <section class="main-content">
+    <app-search-bar (clickEvent)="searchClicked($event)"></app-search-bar>
+
+    <app-hero *ngIf="!searchOrGenreButtonClicked"></app-hero>
+
+    <!-- Mobilon jelenjen meg -->
+    <div class="mobile-genre" *ngIf="!searchOrGenreButtonClicked">
+      <app-genre-selector
+        (genreSelected)="genreClicked($event)"
+      ></app-genre-selector>
+    </div>
+
+    <section *ngIf="searchOrGenreButtonClicked">
+      <div
+        class="exact-match-container"
+        [ngClass]="{ 'single-result': relatedBooks.length === 0 }"
+      >
+        <app-book-card
+          *ngIf="exactMatchBook"
+          [book]="exactMatchBook"
+        ></app-book-card>
+      </div>
+
+      <div class="textAndBackButton d-flex justify-content-between">
+        <h3 class="interested-text" *ngIf="relatedBooks.length > 0">
+          {{
+            selectedGenre
+              ? selectedGenre + " books:"
+              : "You may also be interested in:"
+          }}
+        </h3>
+        <button class="btn" (click)="resetView()">Go Back</button>
+      </div>
+
+      <!-- GRID a találatokhoz -->
+      <div class="books-grid">
+        <app-book-card
+          *ngFor="let b of relatedBooks"
+          [book]="b"
+        ></app-book-card>
+      </div>
+    </section>
+
+    <div class="first-carousel">
+      <h3>NEW RELEASES THIS YEAR:</h3>
+      <div id="bookCarousel" class="pb-5 pt-3">
+        <app-book-slider [books]="newReleases"></app-book-slider>
+      </div>
+    </div>
+
+    <div class="middle-carousel">
+      <h3>MOST POPULAR THIS YEAR:</h3>
+      <app-book-slider [books]="mostPopular"></app-book-slider>
+    </div>
+
+    <div class="last-carousel">
+      <h3>BEST SELECTION FOR YOU:</h3>
+      <div id="bookCarousel" class="pb-5 pt-3">
+        <app-book-slider [books]="bestForYou"></app-book-slider>
+      </div>
+    </div>
+  </section>
+
+  <!-- Desktopon oldalsáv -->
+  <app-genre-selector
+    class="desktop-genre"
+    *ngIf="!searchOrGenreButtonClicked"
+    (genreSelected)="genreClicked($event)"
+  ></app-genre-selector>
+</div>
